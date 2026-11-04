@@ -2,28 +2,71 @@
 @tailwind components;
 @tailwind utilities;
 
-html,
-body,
-#__next {
+@layer base {
+  html,
+  body,
+  #__next {
     height: 100%;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    @apply bg-slate-50 text-slate-800 antialiased selection:bg-amber-100 selection:text-nifes-navy;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
 }
 
-body {
-    @apply bg-gradient-to-br from-indigo-500 to-purple-700 text-gray-800 font-sans;
+@layer components {
+  .nifes-card {
+    @apply bg-white rounded-2xl border border-slate-200/80 shadow-card transition-all duration-200;
+  }
+
+  .nifes-card-interactive {
+    @apply bg-white rounded-2xl border border-slate-200/80 shadow-card hover:shadow-lg hover:border-nifes-navy/30 transition-all duration-200;
+  }
+
+  .nifes-btn-primary {
+    @apply inline-flex items-center justify-center gap-2 bg-nifes-navy hover:bg-nifes-navy-light text-white font-medium px-4 py-2.5 rounded-xl transition-all shadow-sm hover:shadow active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none;
+  }
+
+  .nifes-btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium px-4 py-2.5 rounded-xl transition-all active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none;
+  }
+
+  .nifes-btn-gold {
+    @apply inline-flex items-center justify-center gap-2 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white font-medium px-4 py-2.5 rounded-xl transition-all shadow-sm hover:shadow-glow active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none;
+  }
+
+  .nifes-btn-outline {
+    @apply inline-flex items-center justify-center gap-2 border border-slate-200 hover:border-nifes-navy/40 hover:bg-slate-50 text-slate-700 font-medium px-4 py-2.5 rounded-xl transition-all active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none;
+  }
+
+  .nifes-badge {
+    @apply inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full;
+  }
+
+  .nifes-input {
+    @apply w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-nifes-navy/20 focus:border-nifes-navy focus:bg-white transition-all text-sm;
+  }
+
+  .modal-backdrop {
+    @apply fixed inset-0 bg-nifes-navy-dark/60 backdrop-blur-sm flex items-center justify-center p-4 z-50;
+  }
 }
 
-.container {
-    @apply max-w-6xl mx-auto p-6;
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
 }
-
-.card {
-    @apply bg-white/95 rounded-xl p-6 shadow-lg;
+::-webkit-scrollbar-track {
+  background: transparent;
 }
-
-.btn {
-    @apply inline-flex items-center gap-2 bg-gradient-to-r from-indigo-600 to-purple-600 text-white px-4 py-2 rounded-full;
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
 }
-
-.modal-backdrop {
-    @apply fixed inset-0 bg-black/50 flex items-start justify-center p-6 z-50;
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
 }
