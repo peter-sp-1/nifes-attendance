@@ -2,11 +2,12 @@ import express from "express";
 import mongoose from "mongoose";
 import Member from "../models/Member.js";
 import AttendanceRecord from "../models/AttendanceRecord.js";
+import { isDbConnected } from "../config/db.js";
+import { localStore } from "../services/localStore.js";
 
 const router = express.Router();
 
-// POST /scan → handle scan & attendance
-// scan.js
+// POST /scan → handle scan & attendance from mobile attendee check-in page
 router.post("/", async (req, res) => {
   try {
     const { name, phone, email, address, sessionId } = req.body;
@@ -17,6 +18,22 @@ router.post("/", async (req, res) => {
 
     if (!sessionId) {
       return res.status(400).json({ error: "Session ID is required" });
+    }
+
+    if (!isDbConnected()) {
+      const result = localStore.recordScan({ name, phone, email, address, sessionId });
+      if (result.alreadyMarked) {
+        return res.json({
+          message: "Attendance already recorded for this session",
+          member: result.member
+        });
+      }
+      return res.json({
+        message: result.message,
+        member: result.member,
+        attendance: result.attendance,
+        isNew: result.isNew
+      });
     }
 
     if (!mongoose.Types.ObjectId.isValid(sessionId)) {
@@ -56,7 +73,7 @@ router.post("/", async (req, res) => {
     const attendance = new AttendanceRecord({
       memberId: member._id,
       sessionId,
-      status: "present"   // 👈 explicitly set status
+      status: "present"
     });
     await attendance.save();
 

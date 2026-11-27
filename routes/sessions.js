@@ -1,12 +1,18 @@
 import express from "express";
 import QRCode from "qrcode";
 import Session from "../models/Session.js";
+import { isDbConnected } from "../config/db.js";
+import { localStore } from "../services/localStore.js";
 
 const router = express.Router();
 
 // GET active session
 router.get("/active", async (req, res) => {
   try {
+    if (!isDbConnected()) {
+      const active = localStore.getActiveSession();
+      return res.json(active || {});
+    }
     const activeSession = await Session.findOne({ is_active: true }).sort({ createdAt: -1 });
     res.json(activeSession || {});
   } catch (err) {
@@ -17,6 +23,9 @@ router.get("/active", async (req, res) => {
 // GET all sessions
 router.get("/", async (req, res) => {
   try {
+    if (!isDbConnected()) {
+      return res.json(localStore.getAllSessions());
+    }
     const sessions = await Session.find().sort({ createdAt: -1 });
     res.json(sessions);
   } catch (err) {
@@ -32,15 +41,19 @@ router.post("/", async (req, res) => {
       return res.status(400).json({ error: "Session name is required" });
     }
 
+    const frontendUrl = process.env.FRONTEND_URL || "http://localhost:3000";
+
+    if (!isDbConnected()) {
+      const newSession = await localStore.createSession(name, frontendUrl);
+      return res.status(201).json(newSession);
+    }
+
     // Deactivate all previous sessions
     await Session.updateMany({}, { is_active: false });
 
     // Create new session
     const newSession = new Session({ name, is_active: true });
     await newSession.save();
-
-    // Determine frontend URL from environment or fallback
-    const frontendUrl = process.env.FRONTEND_URL || "http://localhost:3000";
 
     // Generate QR code pointing to the frontend attendance page
     const qrData = `${frontendUrl}/attend/${newSession._id}`;
@@ -56,19 +69,14 @@ router.post("/", async (req, res) => {
   }
 });
 
-// GET session stats (example placeholder)
-router.get("/:id/stats", async (req, res) => {
-  try {
-    // TODO: compute attendance count, first-timers, etc.
-    res.json({ total: 0, firstTimers: 0 });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
-
 // GET session by id
 router.get("/:id", async (req, res) => {
   try {
+    if (!isDbConnected()) {
+      const session = localStore.getSessionById(req.params.id);
+      if (!session) return res.status(404).json({ error: "Session not found" });
+      return res.json(session);
+    }
     const session = await Session.findById(req.params.id);
     if (!session) {
       return res.status(404).json({ error: "Session not found" });

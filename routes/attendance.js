@@ -1,7 +1,8 @@
 import express from "express";
 import AttendanceRecord from "../models/AttendanceRecord.js";
 import Member from "../models/Member.js";
-import Session from "../models/Session.js"; // Assuming you have a Session model
+import { isDbConnected } from "../config/db.js";
+import { localStore } from "../services/localStore.js";
 
 const router = express.Router();
 
@@ -12,6 +13,11 @@ router.post("/", async (req, res) => {
 
     if (!sessionId || !email) {
       return res.status(400).json({ error: "sessionId and email are required" });
+    }
+
+    if (!isDbConnected()) {
+      const result = localStore.markAttendance({ sessionId, email, name, phone });
+      return res.status(result.message === 'Already marked present' ? 200 : 201).json(result);
     }
 
     // 1️⃣ Check if member already exists
@@ -37,6 +43,7 @@ router.post("/", async (req, res) => {
     const attendance = new AttendanceRecord({
       sessionId,
       memberId: member._id,
+      status: "present"
     });
     await attendance.save();
 
@@ -49,6 +56,9 @@ router.post("/", async (req, res) => {
 // ✅ Get all current attendance (with members + sessions)
 router.get("/current", async (req, res) => {
   try {
+    if (!isDbConnected()) {
+      return res.json(localStore.getCurrentAttendance());
+    }
     const records = await AttendanceRecord.find()
       .populate("memberId")
       .populate("sessionId")
