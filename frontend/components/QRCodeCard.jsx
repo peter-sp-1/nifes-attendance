@@ -21,7 +21,7 @@ export default function QRCodeCard({ session, fallbackApiUrl }) {
     )
   }
 
-  const frontendUrl = typeof window !== 'undefined' ? window.location.origin : 'http://localhost:3000'
+  const frontendUrl = typeof window !== 'undefined' ? window.location.origin : 'http://nifesapp.vercel.app'
   const sessionId = session._id || session.id
   const attendUrl = `${frontendUrl}/attend/${sessionId}`
   const qrValue = session.qrData || attendUrl

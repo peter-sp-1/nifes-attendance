@@ -14,7 +14,7 @@ import {
 } from '../components/Icons'
 
 export default function DataPage() {
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'
+  const apiUrl = process.env.API_URL || 'http://localhost:5000'
   const [loading, setLoading] = useState(false)
   const [stats, setStats] = useState({
     totalMembers: 0,

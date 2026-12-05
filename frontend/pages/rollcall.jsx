@@ -14,7 +14,7 @@ import {
 } from '../components/Icons'
 
 export default function RollCallPage() {
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'
+  const apiUrl = process.env.API_URL || 'http://localhost:5000'
   const [session, setSession] = useState(null)
   const [showModal, setShowModal] = useState(false)
   const [stats, setStats] = useState({

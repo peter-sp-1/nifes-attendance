@@ -20,7 +20,7 @@ export default function AttendPage() {
   const router = useRouter()
   const { sessionId } = router.query
 
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000'
+  const apiUrl = process.env.API_URL || 'http://localhost:5000'
 
   const [session, setSession] = useState(null)
   const [mode, setMode] = useState('existing') // 'existing' | 'new'
