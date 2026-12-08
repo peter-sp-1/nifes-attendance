@@ -36,7 +36,8 @@ router.get("/", async (req, res) => {
 // POST create new session
 router.post("/", async (req, res) => {
   try {
-    const { name } = req.body;
+    const submittedName = req.body?.name || req.body?.sessionName;
+    const name = typeof submittedName === "string" ? submittedName.trim() : "";
     if (!name) {
       return res.status(400).json({ error: "Session name is required" });
     }

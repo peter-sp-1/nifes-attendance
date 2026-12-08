@@ -45,7 +45,8 @@ export default function SessionManager({ apiUrl, onSessionChange }) {
     if (!apiUrl || !sessionName.trim()) return
     setLoading(true)
     try {
-      const res = await axios.post(`${apiUrl}/api/sessions`, { name: sessionName.trim() })
+      const name = sessionName.trim()
+      const res = await axios.post(`${apiUrl}/api/sessions`, { name, sessionName: name })
       const s = res.data.session || res.data
       setSession(s)
       onSessionChange && onSessionChange(s)

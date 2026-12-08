@@ -1,8 +1,10 @@
-# Nifes Frontend (Next.js)
+# NIFES Frontend
 
-This is a lightweight Next.js frontend for the Fellowship Attendance app. It expects your backend to run at `http://localhost:5000` by default.
+This directory contains the Next.js frontend for the NIFES Fellowship Attendance project.
 
-Quick start:
+See the [project README](../README.md) for setup, environment variables, architecture, API documentation, deployment, and troubleshooting.
+
+## Local development
 
 ```bash
 cd frontend
@@ -10,8 +12,6 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000
+Open `http://localhost:3000`.
 
-Notes:
-- The UI stores the API base URL in localStorage. Change it at the top of the page if needed.
-- Endpoints used: `/api/sessions`, `/api/sessions/active`, `/api/members`, `/api/attendance`, `/api/scan`.
+The frontend uses `https://nifes-attendance.onrender.com` by default. Set `API_URL=http://localhost:5000` to use the local backend.
